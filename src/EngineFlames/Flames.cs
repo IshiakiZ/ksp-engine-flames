@@ -33,15 +33,15 @@ namespace EngineFlames
     ///
     /// Each nozzle of each rocket engine gets one. How wide a nozzle is and where its rim is are measured
     /// from the engine's own model, so the flame leaves the bell it belongs to. While it is drawn, the
-    /// flames the game or Waterfall draws for that engine are hidden, and its smoke is left. Jets, ion
-    /// engines and anything it does not know are left as they are.
+    /// flames the game or Waterfall draws for that engine are hidden, and its smoke is left, coming out where this
+    /// flame ends (since 2026-11-22). Jets, ion engines and anything it does not know are left as they are.
     ///
     /// Without Volumetric Explosions, or where that cannot draw a volume (it needs its shaders: OpenGL's on a Mac or Linux, those
     /// built for Direct3D on Windows), this mod does nothing but say so.
     /// </summary>
     static class Fire
     {
-        public const string Version = "0.8.0";
+        public const string Version = "0.8.1";
 
         public static Mod Page;
         public static Toggle On, Hide, Reentry, ReentryHideStock, ReentryFar, Lighting, Vacuum, Moments, Bells, Rcs;
@@ -91,7 +91,7 @@ namespace EngineFlames
             Uneven = Page.Slider("uneven", "How unevenly the gas comes out", 1f, 0f, 3f, "", 2, "How unevenly a flame's gas leaves the nozzle, in pulses and lumps: 0 perfectly even.");
             Wavers = Page.Slider("wavers", "How far the jet wavers", 0.05f, 0f, 0.2f, "", 3, "How far aside the whole jet wavers, against how far it goes on.");
             Fine(false);
-            Hide = Page.Toggle("hide", "Hide the game's own flames", true, "While a flame of this mod's is drawn for an engine, the flames the game or Waterfall draws for it are hidden. Smoke is left.");
+            Hide = Page.Toggle("hide", "Hide the game's own flames", true, "While a flame of this mod's is drawn for an engine, the flames the game or Waterfall draws for it are hidden. The game's smoke is left, and comes out where this mod's flame ends.");
             Vacuum = Page.Toggle("vacuum", "Flames in a vacuum", true, "Off: where there is next to no air (high above the ground, or on a world with none), no flame of this mod's is drawn, and the game's own (or Waterfall's) is left as it is.");
             Moments = Page.Toggle("moments", "Engines start and stop as real ones do", true, "A flame builds over a second as an engine starts (a kerosene engine with the green flash of its igniter, a solid motor in a burst), falls back as it stops (a solid motor tails off in chuffs), and flickers as the tanks run dry. Off: the flame comes and goes at once, as the game's does.");
             Fine(true);
@@ -210,7 +210,21 @@ namespace EngineFlames
             // (since 0.5.0: when it last lit, when it last stopped and how hard it was burning then; see Moment)
             public float LitAt = -100f, CutAt = -100f, CutFrom, Shown;
             public readonly List<Renderer> Hidden = new List<Renderer>();
+            // (since 2026-11-22: the game's smoke at this nozzle, which is left, moved to where our flame ends, and where each of its
+            // emitters was on what it hangs from: see SmokeOut)
+            public readonly List<Transform> Smoke = new List<Transform>();
+            public readonly List<Vector3> SmokeWas = new List<Vector3>();
+            public bool Holds => Hidden.Count > 0 || Smoke.Count > 0;
         }
+
+        // (every emitter of the game's smoke that a nozzle has moved: one with two engines, a multi-mode one, moves it only once)
+        static readonly HashSet<Transform> smokeTaken = new HashSet<Transform>();
+
+        /// <summary>
+        /// (Since 2026-11-22.) How far along our flame the game's smoke comes out, against its length (SmokeOut). Development build:
+        /// SmokeAt.
+        /// </summary>
+        static float smokeFrom = 0.8f;
 
         readonly List<Plume> plumes = new List<Plume>();
 
@@ -275,6 +289,8 @@ namespace EngineFlames
         static bool jetsFailed, jetsMine;          // (failed: an explosions mod older than 0.6.4, with no such settings)
         static float jetsUneven = 1f, jetsWavers = 0.05f, jetsAt;
         public static string Report = "";
+        // (what the last Report counted: the words are made again only when one of these changes)
+        static int saidBurning = -1, saidRefused = -1, saidAside = -1, saidEngines = -1;
 
         // (in a method of its own: a Keystone from before 2026-10-18 has no such thing, and it is the method that names it that fails)
         static void AskAhead() => Engines.MeasureAhead = true;
@@ -338,7 +354,72 @@ namespace EngineFlames
             }
             p.Hidden.Clear();
             p.HidAt = 0f;
+            // (and the game's smoke back at the nozzle, where the game's own flame, given back, ends)
+            for (int i = 0; i < p.Smoke.Count; i++)
+            {
+                if (p.Smoke[i] == null) continue;
+                p.Smoke[i].localPosition = p.SmokeWas[i];
+                smokeTaken.Remove(p.Smoke[i]);
+            }
+            p.Smoke.Clear();
+            p.SmokeWas.Clear();
+            smokeTaken.RemoveWhere(t => t == null);
         }
+
+        /// <summary>
+        /// (Since 2026-11-22.) The game's smoke, which is left (HideOthers), comes out where this flame ends, not at the nozzle. A
+        /// rocket's exhaust is clear while it burns and shows as smoke once it has cooled, its soot dark and its water condensed:
+        /// a launch's trail begins at the tip of its flame. The game makes its smoke at the nozzle, for its own flame of a few
+        /// metres; behind ours, some fifty for a Mainsail, it poured out through the fire and billowed from its middle, "doesnt
+        /// smoke generate from thje end of the fire? not the base of the thruster?" (the owner, of the stand's loop, 2026-11-22).
+        /// Each emitter is moved down the jet to smokeFrom of the flame's length past the rim, where the flame thins into its tips
+        /// and the young smoke of Rocket Smoke comes into sight (the explosions mod's YoungCools); short of the ground or the pad
+        /// where the jet meets them first, where the flame splashes and the smoke billows out. Given back where it was when our
+        /// flame goes out (Show).
+        /// </summary>
+        static void SmokeOut(Plume p, Vector3 rim, Vector3 along)
+        {
+            if (p.Smoke.Count == 0) return;
+            float end = p.Length * smokeFrom;
+            if (end > 0f && Physics.Raycast(rim, along, out RaycastHit hit, end, 1 << 15, QueryTriggerInteraction.Ignore))
+                end = Mathf.Max(hit.distance - 1.5f, 0f);
+            for (int i = 0; i < p.Smoke.Count; i++)
+            {
+                Transform t = p.Smoke[i];
+                if (t == null) continue;
+                if (smokeFrom <= 0f) { t.localPosition = p.SmokeWas[i]; continue; }
+                Vector3 was = t.parent != null ? t.parent.TransformPoint(p.SmokeWas[i]) : p.SmokeWas[i];
+                t.position = was + along * Mathf.Max(end - Vector3.Dot(was - rim, along), 0f);
+            }
+        }
+
+        /// <summary>(The game's smoke whose emitter is t: this nozzle's to move if it is the nearest of its engine's to it.)</summary>
+        static void Gather(Plume p, Transform t)
+        {
+            if (smokeTaken.Contains(t) || p.Engine == null || p.Engine.thrustTransforms == null) return;
+            Transform nearest = null;
+            float best = float.MaxValue;
+            foreach (Transform n in p.Engine.thrustTransforms)
+            {
+                if (n == null) continue;
+                float d = (n.position - t.position).sqrMagnitude;
+                if (d < best) { best = d; nearest = n; }
+            }
+            if (nearest != p.Nozzle) return;
+            p.Smoke.Add(t);
+            p.SmokeWas.Add(t.localPosition);
+            smokeTaken.Add(t);
+        }
+
+#if DEV
+        /// <summary>(Development build: the game's smoke out of our flame at so much of its length, "nozzle" where the game has it, "" which.)</summary>
+        public static string SmokeAt(string v)
+        {
+            if (v == "nozzle") smokeFrom = 0f;
+            else if (!string.IsNullOrEmpty(v)) smokeFrom = float.Parse(v, System.Globalization.CultureInfo.InvariantCulture);
+            return smokeFrom <= 0f ? "the game's smoke at the nozzle" : "the game's smoke out of the flame at " + smokeFrom + " of its length";
+        }
+#endif
 
         void Find()
         {
@@ -397,7 +478,7 @@ namespace EngineFlames
                 {
                     theirs = true;
                     for (Transform t = r.transform; t != null && t != p.Part.transform; t = t.parent)
-                        if (t.name.IndexOf("smoke", StringComparison.OrdinalIgnoreCase) >= 0) { theirs = false; break; }
+                        if (t.name.IndexOf("smoke", StringComparison.OrdinalIgnoreCase) >= 0) { theirs = false; Gather(p, r.transform); break; }
                 }
                 if (!theirs) continue;
                 r.forceRenderingOff = true;
@@ -478,10 +559,11 @@ namespace EngineFlames
             {
                 wanted = false;
                 Report = "Volumetric Explosions cannot draw a volume here: the game's own flames are left.";
+                saidEngines = -1;
             }
             if (!wanted)
             {
-                foreach (Plume p in plumes) if (p.Hidden.Count > 0) Show(p);
+                foreach (Plume p in plumes) if (p.Holds) Show(p);
                 if (Fire.On != null && !Fire.On) Report = "";
                 Dark();
                 return;
@@ -501,7 +583,9 @@ namespace EngineFlames
             if (Fire.Bells == null || Fire.Bells)
                 foreach (Plume p in plumes)
                     if (p.Measured && p.Engine != null && p.Part != null && p.Nozzle != null) Glow.Step(p.Engine, p.Part, p.Nozzle, p.Radius, p.Rim, Engines.Running(p.Engine), Time.deltaTime * Fire.Of(Fire.BellHeat, 1f));
-            int burning = 0;
+            // (burning: flames the explosions mod took; refused: running engines whose flame it did not take, no room or no air
+            // there or its volume off, so the game's own is shown; aside: running in a vacuum, the game's own by the setting)
+            int burning = 0, refused = 0, aside = 0;
             Merge();
             foreach (Plume p in plumes)
             {
@@ -521,7 +605,7 @@ namespace EngineFlames
                 if (shown <= 0.02f || v == null || v.packed)
                 {
                     // (the game's own are given back a moment after it stops: the last of ours is still in the air)
-                    if (p.Hidden.Count > 0 && now - p.Seen > 0.3f) Show(p);
+                    if (p.Holds && now - p.Seen > 0.3f) Show(p);
                     continue;
                 }
                 running = shown;
@@ -530,7 +614,8 @@ namespace EngineFlames
                 // the ground's, as the explosions mod has a vacuum: some 31 km up on Kerbin.)
                 if (Fire.Vacuum != null && !Fire.Vacuum && (v.mainBody == null || !v.mainBody.atmosphere || v.atmDensity < 0.0049))
                 {
-                    if (p.Hidden.Count > 0) Show(p);
+                    aside++;
+                    if (p.Holds) Show(p);
                     continue;
                 }
                 if (!p.Measured)
@@ -556,11 +641,30 @@ namespace EngineFlames
                     p.Burning = true;
                     // (looked for again now and then: an effect can be made anew while the engine runs)
                     if (Fire.Hide && Time.realtimeSinceStartup > p.HidAt) { HideOthers(p); p.HidAt = Time.realtimeSinceStartup + 2f; }
-                    else if (!Fire.Hide && p.Hidden.Count > 0) Show(p);
+                    else if (!Fire.Hide && p.Holds) Show(p);
+                    // (the game's smoke out of the end of the flame, which stands in for the game's own: see SmokeOut)
+                    if (Fire.Hide) SmokeOut(p, rim, along);
                 }
-                else if (p.Hidden.Count > 0 && now - p.Seen > 0.3f) Show(p);
+                else
+                {
+                    refused++;
+                    if (p.Holds && now - p.Seen > 0.3f) Show(p);
+                }
             }
-            Report = burning > 0 ? burning + " flame" + (burning == 1 ? " is" : "s are") + " burning." : plumes.Count > 0 ? "No engine is running." : "No rocket engine here.";
+            // (2026-12-06: a running engine whose flame was not taken was reported as "No engine is running." The words are
+            // made again only when what they count changes, not every frame.)
+            int engines = plumes.Count;
+            if (burning != saidBurning || refused != saidRefused || aside != saidAside || engines != saidEngines || Report.Length == 0)
+            {
+                saidBurning = burning; saidRefused = refused; saidAside = aside; saidEngines = engines;
+                string said = burning > 0 ? burning + " flame" + (burning == 1 ? " is" : "s are") + " burning." : "";
+                if (refused > 0)
+                    said += (said.Length > 0 ? " " : "") + refused + (refused == 1 ? " engine shows" : " engines show") + " the game's own flame: the explosions mod took "
+                            + (burning > 0 ? "no more" : "none") + " (no room or no air there, or its volume off).";
+                if (aside > 0)
+                    said += (said.Length > 0 ? " " : "") + aside + (aside == 1 ? " engine in a vacuum shows" : " engines in a vacuum show") + " the game's own flame, as set.";
+                Report = said.Length > 0 ? said : engines > 0 ? "No engine is running." : "No rocket engine here.";
+            }
             Shine();
         }
 
