@@ -28,7 +28,7 @@ Engine flames that change with the fuel and the air around them.
 | --- | --- |
 | <picture><source type="image/avif" srcset="src/EngineFlames/img/engine-flames-solid.avif"><img alt="Solid boosters" src="src/EngineFlames/img/engine-flames-solid.webp"></picture> | <picture><source type="image/avif" srcset="src/EngineFlames/img/engine-flames-jet.avif"><img alt="Afterburners" src="src/EngineFlames/img/engine-flames-jet.webp"></picture> |
 
-*Filmed with the 0.9.0 pre-release. All eight of my mods are on, with Scatterer, EVE and TUFX.*
+*Filmed with the 0.9.0 pre-release and all eight of my mods on, with Scatterer, EVE and TUFX.*
 
 ## You need
 
@@ -48,9 +48,9 @@ Press Alt+K: how bright, long and wide the flames are, whether they light things
 
 ## Good to know
 
-* I can only test on one PC: Windows 11 with an RTX 4080 Super. Tell me how it runs on yours.
-* Ion engines, jets without an afterburner, and engines with fuels it doesn't know keep their own flames. [Other mods' engines](https://github.com/IshiakiZ/ksp-engine-flames/wiki/Other-engines)
-* No re-entry fire. You see the game's own.
+* I can only test on one PC (Windows 11 with an RTX 4080 Super), so tell me how it runs on yours.
+* Ion engines, jets without an afterburner, and engines with fuels it doesn't know keep their own flames, and the wiki has more on [other mods' engines](https://github.com/IshiakiZ/ksp-engine-flames/wiki/Other-engines).
+* There's no re-entry fire in it, so you see the game's own.
 
 ## Feedback
 
@@ -60,4 +60,4 @@ More in the [wiki](https://github.com/IshiakiZ/ksp-engine-flames/wiki).
 
 ## License
 
-[CC BY 4.0](LICENSE). Use it, change it and share it, as long as you credit Ishiaki and link back here.
+[CC BY 4.0](LICENSE): use it, change it and share it, as long as you credit Ishiaki and link back here.
