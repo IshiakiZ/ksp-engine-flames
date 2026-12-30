@@ -24,6 +24,10 @@ Engine flames that change with the fuel and the air around them.
 | --- | --- |
 | <picture><source type="image/avif" srcset="src/EngineFlames/img/engine-flames-ignite.avif"><img alt="On the pad" src="src/EngineFlames/img/engine-flames-ignite.webp"></picture> | <picture><source type="image/avif" srcset="src/EngineFlames/img/engine-flames-night.avif"><img alt="At night" src="src/EngineFlames/img/engine-flames-night.webp"></picture> |
 
+| Solid boosters | Afterburners |
+| --- | --- |
+| <picture><source type="image/avif" srcset="src/EngineFlames/img/engine-flames-solid.avif"><img alt="Solid boosters" src="src/EngineFlames/img/engine-flames-solid.webp"></picture> | <picture><source type="image/avif" srcset="src/EngineFlames/img/engine-flames-jet.avif"><img alt="Afterburners" src="src/EngineFlames/img/engine-flames-jet.webp"></picture> |
+
 *Filmed with the 0.9.0 pre-release. All eight of my mods are on, with Scatterer, EVE and TUFX.*
 
 ## You need
