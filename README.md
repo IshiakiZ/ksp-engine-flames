@@ -2,7 +2,7 @@
 
 Engine flames that change with the fuel and the air around them.
 
-![A rocket climbing](src/EngineFlames/img/engine-flames-climb.webp)
+<picture><source type="image/avif" srcset="src/EngineFlames/img/engine-flames-climb.avif"><img alt="A rocket climbing" src="src/EngineFlames/img/engine-flames-climb.webp"></picture>
 
 **Download:** [0.8.1](https://github.com/IshiakiZ/ksp-engine-flames/releases/latest) · [0.9.0 pre-release](https://github.com/IshiakiZ/ksp-engine-flames/releases/tag/v0.9.0-pre.1) · [SpaceDock](https://spacedock.info/mod/4680)
 
@@ -22,7 +22,7 @@ Engine flames that change with the fuel and the air around them.
 
 | On the pad | At night |
 | --- | --- |
-| ![On the pad](src/EngineFlames/img/engine-flames-ignite.webp) | ![At night](src/EngineFlames/img/engine-flames-night.webp) |
+| <picture><source type="image/avif" srcset="src/EngineFlames/img/engine-flames-ignite.avif"><img alt="On the pad" src="src/EngineFlames/img/engine-flames-ignite.webp"></picture> | <picture><source type="image/avif" srcset="src/EngineFlames/img/engine-flames-night.avif"><img alt="At night" src="src/EngineFlames/img/engine-flames-night.webp"></picture> |
 
 *Filmed with the 0.9.0 pre-release. All eight of my mods are on, with Scatterer, EVE and TUFX.*
 
