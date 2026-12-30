@@ -12,13 +12,13 @@ Engine flames that change with the fuel and the air around them.
 
 ## What it does
 
-* White-hot at the nozzle, then yellow and orange
-* Kerosene and solid fuel burn bright, hydrogen almost clear, nuclear engines a faint red
-* Narrow on the pad, wider the higher you go
-* Engines close together burn as one flame
-* Engines light and shut down like real ones, and their bells glow after a long burn
-* Afterburners with shock diamonds, and RCS puffs
-* The stock or Waterfall flames are hidden while it runs
+* They're white-hot at the nozzle, and then they turn yellow and orange
+* Kerosene and solid fuel burn bright, hydrogen is almost clear, and nuclear engines are a faint red
+* They're narrow on the pad and get wider the higher you go
+* Engines that are close together burn as one flame
+* Engines light up and shut down like real ones, and their bells glow after a long burn
+* Afterburners have shock diamonds, and RCS has its own puffs
+* It hides the stock or Waterfall flames while it's running
 
 | On the pad | At night |
 | --- | --- |
@@ -44,13 +44,13 @@ Put the `EngineFlames` folder in `GameData`, next to `Keystone` and `VolumetricE
 
 ## Settings
 
-Press Alt+K: how bright, long and wide the flames are, whether they light things up, and RCS puffs.
+Press Alt+K to change how bright, long and wide the flames are, whether they light things up, and the RCS puffs.
 
 ## Good to know
 
 * I can only test on one PC (Windows 11 with an RTX 4080 Super), so tell me how it runs on yours.
-* Ion engines, jets without an afterburner, and engines with fuels it doesn't know keep their own flames, and the wiki has more on [other mods' engines](https://github.com/IshiakiZ/ksp-engine-flames/wiki/Other-engines).
-* There's no re-entry fire in it, so you see the game's own.
+* Ion engines, jets without an afterburner and engines with fuels it doesn't know just keep their own flames, and there's more about [other mods' engines](https://github.com/IshiakiZ/ksp-engine-flames/wiki/Other-engines) in the wiki.
+* It doesn't have re-entry fire, so you see the game's own.
 
 ## Feedback
 
@@ -60,4 +60,4 @@ More in the [wiki](https://github.com/IshiakiZ/ksp-engine-flames/wiki).
 
 ## License
 
-[CC BY 4.0](LICENSE): use it, change it and share it, as long as you credit Ishiaki and link back here.
+[CC BY 4.0](LICENSE), so you can use it, change it and share it as long as you credit Ishiaki and link back here.
