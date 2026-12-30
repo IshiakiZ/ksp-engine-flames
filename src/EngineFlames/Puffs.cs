@@ -42,6 +42,7 @@ namespace EngineFlames
             public float[] Shown, Flash;
             public bool[] Firing;
             public readonly List<Renderer> Hidden = new List<Renderer>();
+            public int Looks;                           // how often its part was looked over for the jets others draw
         }
 
         // (each jet to be drawn this frame: its thruster block, which of its jets, how hard it fires as seen; where it is drawn is
@@ -249,39 +250,73 @@ namespace EngineFlames
 
         static byte Shown(float light) => (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Pow(Mathf.Max(0f, light), 1f / 2.2f) * 127.5f), 0, 255);
 
-        /// <summary>Every part with RCS thrusters on the craft near enough to be drawn; and the game's own jets on them, hidden.</summary>
+        readonly HashSet<ModuleRCS> keep = new HashSet<ModuleRCS>();
+
+        /// <summary>
+        /// Every set of RCS thrusters on the craft near enough to be drawn; and the game's own jets on them, hidden. By module, not by part,
+        /// since 2026-12-27: a part of another mod's may have several (its roll thrusters apart from the others), and until then the first
+        /// one's puffs were drawn and all of the part's jets hidden. What they burn is read at every look: a part switched to other
+        /// propellants (B9 Part Switch) says so.
+        /// </summary>
         void Find()
         {
-            var keep = new HashSet<Part>();
+            keep.Clear();
             foreach (Vessel v in FlightGlobals.VesselsLoaded)
             {
                 if (v == null) continue;
                 foreach (Part p in v.parts)
                 {
-                    if (p == null) continue;
-                    ModuleRCS rcs = p.FindModuleImplementing<ModuleRCS>();
-                    if (rcs == null || rcs.isJustForShow) continue;
-                    keep.Add(p);
-                    if (all.Exists(t => t.Part == p)) continue;
-                    var made = new Thrusters { Part = p, Rcs = rcs };
-                    if (rcs.propellants != null) foreach (Propellant prop in rcs.propellants) if (prop != null && prop.name == "Oxidizer") made.Burns = true;
-                    // (its length in a vacuum by its thrust: two metres for a kilonewton, by the square root of it beyond: the frost of
-                    // a pulse in sunlight, as films of real ones show it, reaches a few metres from a thruster of that size)
-                    made.Long = 2f * Mathf.Sqrt(Mathf.Max(0.2f, rcs.thrusterPower));
-                    // (the game's own jets, and Waterfall's plumes where it draws them, as for this mod's flames: its particle effects on
-                    // the part, which for an RCS part are its jets, and whatever is drawn with one of Waterfall's shaders)
-                    if (Fire.Hide)
-                        foreach (Renderer r in p.GetComponentsInChildren<Renderer>(true))
-                        {
-                            if (r == null || r.forceRenderingOff) continue;
-                            Material m = r.sharedMaterial;
-                            bool theirs = r is ParticleSystemRenderer || (m != null && m.shader != null && m.shader.name.StartsWith("Waterfall", StringComparison.Ordinal));
-                            if (theirs) { r.forceRenderingOff = true; made.Hidden.Add(r); }
-                        }
-                    all.Add(made);
+                    if (p == null || p.Modules == null) continue;
+                    for (int m = 0; m < p.Modules.Count; m++)
+                    {
+                        ModuleRCS rcs = p.Modules[m] as ModuleRCS;
+                        if (rcs == null || rcs.isJustForShow) continue;
+                        keep.Add(rcs);
+                        Thrusters t = null;
+                        for (int i = 0; i < all.Count; i++) if (all[i].Rcs == rcs) { t = all[i]; break; }
+                        if (t == null) all.Add(t = new Thrusters { Part = p, Rcs = rcs });
+                        t.Burns = false;
+                        if (rcs.propellants != null) foreach (Propellant prop in rcs.propellants) if (prop != null && Propellants.IsOxidiser(Propellants.What(prop.name))) t.Burns = true;
+                        // (its length in a vacuum by its thrust: two metres for a kilonewton, by the square root of it beyond: the frost of
+                        // a pulse in sunlight, as films of real ones show it, reaches a few metres from a thruster of that size)
+                        t.Long = 2f * Mathf.Sqrt(Mathf.Max(0.2f, rcs.thrusterPower));
+                        // (looked over three times, a second apart: another mod may make its plumes a moment after the part is there)
+                        if (!Fire.Hide) { if (t.Hidden.Count > 0) Unhide(t); t.Looks = 0; }
+                        else if (t.Looks < 3) { t.Looks++; HideTheirs(t); }
+                    }
                 }
             }
-            for (int i = all.Count - 1; i >= 0; i--) if (all[i].Part == null || !keep.Contains(all[i].Part)) { Unhide(all[i]); all.RemoveAt(i); }
+            for (int i = all.Count - 1; i >= 0; i--) if (all[i].Part == null || all[i].Rcs == null || !keep.Contains(all[i].Rcs)) { Unhide(all[i]); all.RemoveAt(i); }
+        }
+
+        /// <summary>
+        /// The game's own jets, and Waterfall's plumes where it draws them, as for this mod's flames: the particle effects on the part, which
+        /// for an RCS part are its jets, and whatever is drawn with one of Waterfall's shaders. On a part with an engine as well (a
+        /// lander's, a service module's) only what comes out of its thrusters: the engine's own flame and smoke are not this one's to hide.
+        /// </summary>
+        static void HideTheirs(Thrusters t)
+        {
+            bool engine = t.Part.FindModuleImplementing<ModuleEngines>() != null;
+            foreach (Renderer r in t.Part.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r == null || r.forceRenderingOff) continue;
+                Material m = r.sharedMaterial;
+                if (!(r is ParticleSystemRenderer) && !(m != null && m.shader != null && m.shader.name.StartsWith("Waterfall", StringComparison.Ordinal))) continue;
+                if (engine && !From(r.transform, t)) continue;
+                // (a small part without physics of its own hangs under the part it is on: what it draws is its own affair)
+                Part of = r.GetComponentInParent<Part>();
+                if (of != null && of != t.Part) continue;
+                r.forceRenderingOff = true;
+                t.Hidden.Add(r);
+            }
+        }
+
+        /// <summary>Whether something of a part's hangs from one of these thrusters.</summary>
+        static bool From(Transform at, Thrusters t)
+        {
+            if (t.Rcs.thrusterTransforms == null) return false;
+            for (; at != null && at != t.Part.transform; at = at.parent) if (t.Rcs.thrusterTransforms.Contains(at)) return true;
+            return false;
         }
 
         void Make()

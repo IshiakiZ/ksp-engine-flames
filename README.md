@@ -4,7 +4,7 @@ Engine flames that change with the fuel and the air around them.
 
 <picture><source type="image/avif" srcset="src/EngineFlames/img/engine-flames-climb.avif"><img alt="A rocket climbing" src="src/EngineFlames/img/engine-flames-climb.webp"></picture>
 
-**Download:** [0.8.1](https://github.com/IshiakiZ/ksp-engine-flames/releases/latest) · [0.9.0 pre-release](https://github.com/IshiakiZ/ksp-engine-flames/releases/tag/v0.9.0-pre.1) · [SpaceDock](https://spacedock.info/mod/4680)
+**Download:** [0.9.0 (pre-release)](https://github.com/IshiakiZ/ksp-engine-flames/releases/latest) · [SpaceDock](https://spacedock.info/mod/4680)
 
 | Without my mods | With my mods |
 | --- | --- |

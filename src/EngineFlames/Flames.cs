@@ -41,7 +41,7 @@ namespace EngineFlames
     /// </summary>
     static class Fire
     {
-        public const string Version = "0.8.1";
+        public const string Version = "0.9.0";
 
         public static Mod Page;
         public static Toggle On, Hide, Reentry, ReentryHideStock, ReentryFar, Lighting, Vacuum, Moments, Bells, Rcs;
@@ -81,38 +81,38 @@ namespace EngineFlames
         public static void Setup()
         {
             if (Page != null && Kit.Find("Engine Flames") == Page) return;
-            Page = Kit.Register("Engine Flames", Version, "A rocket engine's exhaust as burning gas: it leaves the nozzle, is slowed and stirred by the air, widens, cools and strikes the ground, and is drawn as a true volume. It burns in the air of the Volumetric Explosions mod, which it needs.");
-            On = Page.Toggle("on", "Engine flames", true, "Off: the flames the game (or the Waterfall mod) draws.");
-            Glow = Page.Slider("glow", "How bright", 1f, 0.2f, 3f, "", 2, "How bright the flames are.");
-            Long = Page.Slider("long", "How long", 1f, 0.4f, 2.5f, "", 2, "How long the flames are.");
-            Wide = Page.Slider("wide", "How wide", 1f, 0.5f, 2f, "", 2, "How wide the flames are. A nozzle's width is measured from the engine's model (or, where that cannot be done, worked out from its thrust); this corrects it.");
+            Page = Kit.Register("Engine Flames", Version, "Realistic engine flames. Needs Volumetric Explosions.");
+            On = Page.Toggle("on", "Engine flames", true);
+            Glow = Page.Slider("glow", "Brightness", 1f, 0.2f, 3f, "", 2);
+            Long = Page.Slider("long", "Length", 1f, 0.4f, 2.5f, "", 2);
+            Wide = Page.Slider("wide", "Width", 1f, 0.5f, 2f, "", 2);
             Fine(true);
-            Least = Page.Slider("least", "Flame at the least throttle", 0.3f, 0.1f, 1f, "", 2, "How long a flame is with its engine throttled right down, against its length at full throttle: 1, as long whatever the throttle.");
-            Uneven = Page.Slider("uneven", "How unevenly the gas comes out", 1f, 0f, 3f, "", 2, "How unevenly a flame's gas leaves the nozzle, in pulses and lumps: 0 perfectly even.");
-            Wavers = Page.Slider("wavers", "How far the jet wavers", 0.05f, 0f, 0.2f, "", 3, "How far aside the whole jet wavers, against how far it goes on.");
+            Least = Page.Slider("least", "Length at low throttle", 0.3f, 0.1f, 1f, "", 2);
+            Uneven = Page.Slider("uneven", "Roughness", 1f, 0f, 3f, "", 2);
+            Wavers = Page.Slider("wavers", "Wobble", 0.05f, 0f, 0.2f, "", 3);
             Fine(false);
-            Hide = Page.Toggle("hide", "Hide the game's own flames", true, "While a flame of this mod's is drawn for an engine, the flames the game or Waterfall draws for it are hidden. The game's smoke is left, and comes out where this mod's flame ends.");
-            Vacuum = Page.Toggle("vacuum", "Flames in a vacuum", true, "Off: where there is next to no air (high above the ground, or on a world with none), no flame of this mod's is drawn, and the game's own (or Waterfall's) is left as it is.");
-            Moments = Page.Toggle("moments", "Engines start and stop as real ones do", true, "A flame builds over a second as an engine starts (a kerosene engine with the green flash of its igniter, a solid motor in a burst), falls back as it stops (a solid motor tails off in chuffs), and flickers as the tanks run dry. Off: the flame comes and goes at once, as the game's does.");
+            Hide = Page.Toggle("hide", "Hide stock flames", true);
+            Vacuum = Page.Toggle("vacuum", "Flames in space", true);
+            Moments = Page.Toggle("moments", "Startup and shutdown", true);
             Fine(true);
-            Takes = Page.Slider("takes", "How long they take to start and stop", 1f, 0.25f, 3f, "x", 2, "How long a flame takes to build as its engine lights (about a second, as installed) and to tail off as it stops.");
-            Igniter = Page.Toggle("igniter", "A kerosene engine's green igniter flash", true, "As a kerosene engine lights, its igniter's green flash for the first half second (with Volumetric Explosions 0.8.0 or later).");
+            Takes = Page.Slider("takes", "Startup time", 1f, 0.25f, 3f, "x", 2);
+            Igniter = Page.Toggle("igniter", "Green ignition flash", true);
             Fine(false);
-            Bells = Page.Toggle("bells", "Vacuum engines' bells glow with heat", true, "An engine made for vacuum has a long nozzle that nothing cools but its own light: through a long burn it heats until it glows dull red, then orange, and after the burn it cools within seconds, as the bells of real upper stages do.");
+            Bells = Page.Toggle("bells", "Glowing engine bells", true);
             Fine(true);
-            BellHeat = Page.Slider("bellheat", "How fast the bells heat and cool", 1f, 0.25f, 4f, "x", 2, "How quickly a vacuum engine's bell comes to its glow through a burn, and cools after it.");
+            BellHeat = Page.Slider("bellheat", "Heating speed", 1f, 0.25f, 4f, "x", 2);
             Fine(false);
-            Rcs = Page.Toggle("rcs", "RCS puffs", true, "RCS thrusters' jets as they look, gas catching the sun: bright cones seen towards the sun, with a flash as each pulse begins; faint wisps side on; nothing in a planet's shadow. A faint salmon glow at a Vernor's nozzle; a short whitish puff in air. In place of the game's white jets and Waterfall's plumes (hidden on those parts while this is on, with \"Hide the game's own flames\").");
-            Lighting = Page.Toggle("light", "Flames light what is round them", true, "A running engine's flame lights the craft and the ground it strikes, more strongly as the daylight goes. Where Natural Light or the Engine Lighting mod is installed, they light it instead.");
+            Rcs = Page.Toggle("rcs", "RCS puffs", true);
+            Lighting = Page.Toggle("light", "Flame light", true);
             Fine(true);
-            LightBy = Page.Slider("lightby", "How strongly", 1f, 0.2f, 3f, "x", 2, "How strongly a flame lights the craft and the ground (this mod's own light: not Natural Light's or Engine Lighting's).");
+            LightBy = Page.Slider("lightby", "Light strength", 1f, 0.2f, 3f, "x", 2);
             Fine(false);
 #if DEV
             // (the re-entry fire's, in the development build only since 0.5.0: see Reentry)
-            Reentry = Page.Toggle("reentry", "Re-entry fire", true, "Coming into an atmosphere fast, a craft glows: a white-hot layer of air standing off the face that meets it, streaming back past its sides into a wake that cools from gold through orange to pink-violet. Drawn as a true volume where the game's own fire would be. Off: the game's own streaks.");
-            ReentryGlow = Page.Slider("reentryGlow", "How bright the re-entry fire is", 1f, 0.2f, 3f, "", 2, "How bright the re-entry fire and its light are.");
-            ReentryHideStock = Page.Toggle("reentryHide", "Hide the game's own re-entry streaks", true, "While this mod's re-entry fire burns for the craft being flown, the game's flat streaks and their light are kept off (its sound and shaking are left).");
-            ReentryFar = Page.Toggle("reentryFar", "The re-entry fire seen from far off", true, "Seen from hundreds of metres or kilometres off, where the glow itself is a few pixels across or less, it is drawn as a real one is photographed from afar: a bright head, blooming as bright lights do in a camera, on a thin glowing trail behind it.");
+            Reentry = Page.Toggle("reentry", "Re-entry flames", true);
+            ReentryGlow = Page.Slider("reentryGlow", "Re-entry brightness", 1f, 0.2f, 3f, "", 2);
+            ReentryHideStock = Page.Toggle("reentryHide", "Hide stock re-entry flames", true);
+            ReentryFar = Page.Toggle("reentryFar", "Re-entry from far away", true);
 #endif
         }
 
@@ -283,7 +283,7 @@ namespace EngineFlames
         /// <summary>(Development build: "1", every nozzle's flame as long as its own alone, as until 2026-11-20; "0", the jets of a cluster run together, see Merge.)</summary>
         public static string Alone(string v) { alone = v == "1"; return alone ? "each flame as long as its own" : "a cluster's jets run together"; }
 #endif
-        readonly HashSet<ModuleEngines> known = new HashSet<ModuleEngines>();
+        readonly Dictionary<ModuleEngines, int> known = new Dictionary<ModuleEngines, int>();       // (each engine looked at, and what it burned then: Takes)
         float lookAt;
         bool hooked;
         static bool jetsFailed, jetsMine;          // (failed: an explosions mod older than 0.6.4, with no such settings)
@@ -302,13 +302,13 @@ namespace EngineFlames
             if (Installed())
             {
                 try { Feed.Hook(Asked); hooked = true; }
-                catch (Exception ex) { Fire.Why = "Volumetric Explosions is installed but is not a version this works with (" + ex.GetType().Name + "): the game's own flames are left."; Fire.Log(Fire.Why); }
+                catch (Exception ex) { Fire.Why = "Update Volumetric Explosions (" + ex.GetType().Name + ")"; Fire.Log(Fire.Why); }
                 // (the nozzles measured by Keystone ahead of the lift-off, not at it: see Keystone's Engines.MeasureAhead)
                 if (hooked) try { AskAhead(); } catch (Exception) { }
             }
             else
             {
-                Fire.Why = "The flames are made in the air of the Volumetric Explosions mod, which is not installed: the game's own flames are left.";
+                Fire.Why = "Needs Volumetric Explosions";
                 Fire.Log(Fire.Why);
             }
         }
@@ -333,11 +333,7 @@ namespace EngineFlames
 
         void Panel()
         {
-#if DEV
-            GUILayout.Label(Fire.Why.Length > 0 ? Fire.Why : Report + (Reentry.Report.Length > 0 ? " " + Reentry.Report : ""), Host.Small);
-#else
-            GUILayout.Label(Fire.Why.Length > 0 ? Fire.Why : Report, Host.Small);
-#endif
+            if (Fire.Why.Length > 0) GUILayout.Label(Fire.Why, Host.Small);
         }
 
         static void Show(Plume p)
@@ -421,6 +417,34 @@ namespace EngineFlames
         }
 #endif
 
+        /// <summary>
+        /// (Since 2026-12-27.) What an engine burns and where it lets it out, as one number: it changes when a part is switched while it
+        /// stands or flies (B9 Part Switch's variants, Real Fuels' configurations), which gives the same engine other propellants or
+        /// other nozzles. Until then an engine was looked at once, and kept the flame of the variant it was first seen with.
+        /// </summary>
+        static int Takes(ModuleEngines e)
+        {
+            unchecked
+            {
+                int h = 17;
+                if (e.propellants != null) foreach (Propellant p in e.propellants) h = h * 31 + (p != null ? p.id : 0);
+                foreach (Transform t in e.thrustTransforms) h = h * 31 + (t == null ? 1 : t.gameObject.activeInHierarchy ? t.GetInstanceID() : 2);
+                return h;
+            }
+        }
+
+        // (engines gone from the scene, out of the list: a destroyed one is Unity's null, not C#'s)
+        static readonly List<ModuleEngines> lost = new List<ModuleEngines>();
+        void Lose()
+        {
+            lost.Clear();
+            foreach (KeyValuePair<ModuleEngines, int> k in known) if (k.Key == null) lost.Add(k.Key);
+            foreach (ModuleEngines e in lost) known.Remove(e);
+        }
+
+        // (in a method of its own: written in Find's loop, its closure was made anew for every module of every part looked at, needed or not)
+        void Drop(ModuleEngines engine) => plumes.RemoveAll(p => { if (p.Engine != engine) return false; Show(p); return true; });
+
         void Find()
         {
             foreach (Vessel v in FlightGlobals.VesselsLoaded)
@@ -432,11 +456,18 @@ namespace EngineFlames
                     for (int m = 0; m < part.Modules.Count; m++)
                     {
                         ModuleEngines engine = part.Modules[m] as ModuleEngines;
-                        if (engine == null || known.Contains(engine) || engine.thrustTransforms == null || engine.thrustTransforms.Count == 0) continue;
+                        if (engine == null || engine.thrustTransforms == null || engine.thrustTransforms.Count == 0) continue;
+                        int takes = Takes(engine);
+                        if (known.TryGetValue(engine, out int was))
+                        {
+                            if (was == takes) continue;
+                            Drop(engine);
+                            known.Remove(engine);
+                        }
                         Kind kind = Burns(engine, part.partInfo != null ? part.partInfo.name : null);
                         // (a jet is looked at again until the explosions mod is known to draw its afterburner: see KnowsJets)
                         if (kind == null && engine.engineType == EngineType.Turbine && !Feed.KnowsJets) continue;
-                        known.Add(engine);
+                        known[engine] = takes;
                         if (kind == null) continue;
                         int n = engine.thrustTransforms.Count;
                         for (int i = 0; i < n; i++)
@@ -458,7 +489,7 @@ namespace EngineFlames
                 if (p.Engine != null) known.Remove(p.Engine);
                 return true;
             });
-            known.RemoveWhere(e => e == null);
+            Lose();
         }
 
         /// <summary>
@@ -481,6 +512,10 @@ namespace EngineFlames
                         if (t.name.IndexOf("smoke", StringComparison.OrdinalIgnoreCase) >= 0) { theirs = false; Gather(p, r.transform); break; }
                 }
                 if (!theirs) continue;
+                // (a small part without physics of its own hangs under the part it is on, a thruster block on an engine's casing: what it
+                // draws is not this engine's)
+                Part of = r.GetComponentInParent<Part>();
+                if (of != null && of != p.Part) continue;
                 r.forceRenderingOff = true;
                 p.Hidden.Add(r);
             }
